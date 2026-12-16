@@ -1,5 +1,24 @@
 ; Highlights for Logical English. The keyword nodes have the English spelling
 ; in every language: "if" also matches "als", "si" and "wenn".
+;
+; Each capture name is a role, not a kind of node:
+;   variable          what changes: places, variables, identifiers of a model
+;   variable.ordinal  the ordinal in a variable phrase: the second of "a second date"
+;   short             the short name of a variable: the D of "a date D"
+;   relation          the relation: the fixed words of a template
+;   value             what is fixed: names, strings, prefixed names, units
+;   number            numbers and dates
+;   structure         the structure: headers, connectives, operators
+;   negation          a negation, because it reverses the meaning
+;   function          a built-in function: round, sqrt, ...
+;   comment           a comment
+;   punctuation.*     punctuation
+;
+; When two patterns capture the same node, the later pattern wins. An inner
+; node wins from an outer node.
+;
+; The consumer is the language server le-language-server. The two editors get
+; the colors from it. The colors of the roles are in palettes.json.
 
 (comment) @comment
 
@@ -27,21 +46,21 @@
   "rule"
   "is"
   "with provenance"
-] @keyword
+] @structure
 
-(target_language target: (word) @constant.builtin)
+(target_language target: (word) @value)
 
-(knowledge_base name: (name) @label)
-(contract name: (name) @label)
-(include name: (name) @label)
-(section_marker name: (name) @label)
-(rule_label name: (name) @label)
-(scenario name: (name) @label)
-(query name: (name) @label)
-(expectation query: (name) @label)
-(prefix name: (word) @label)
+(knowledge_base name: (name) @value)
+(contract name: (name) @value)
+(include name: (name) @value)
+(section_marker name: (name) @value)
+(rule_label name: (name) @value)
+(scenario name: (name) @value)
+(query name: (name) @value)
+(expectation query: (name) @value)
+(prefix name: (word) @value)
 
-(resource) @string.special
+(resource) @value
 
 ; -------------------------------------------------------- Rules and conditions
 
@@ -52,10 +71,8 @@
   "or"
   "any of"
   "all of"
-  "it is not the case that"
   "for all cases in which"
   "it is the case that"
-  "it must not be true that"
   "it is unknown whether"
   "for which"
   "which minimal change"
@@ -72,16 +89,22 @@
   "because"
   "confer"
   "at"
-] @keyword
+] @structure
 
-(aggregate_operation) @keyword
-(negation_word) @keyword
+(aggregate_operation) @structure
+["it is not the case that" "it must not be true that" (negation_word)] @negation
 (designator) @punctuation.special
-(annotation mark: (mark) @attribute)
+(annotation mark: (mark) @structure)
 
 ; ---------------------------------------------------------- Places, variables
 
-(place) @variable.parameter
+; The relation. The patterns after these give the variables their own color.
+(sentence (word) @relation)
+(condition (word) @relation)
+(template [(word) (indefinite_article) (definite_article) (quantifier)] @relation)
+
+(place) @variable
+(place "*" @punctuation.special)
 
 ; The tree has no node for a variable phrase: only the templates tell where
 ; "a person" ends. These patterns take the article and the next word.
@@ -92,44 +115,50 @@
 (aggregate (sentence (definite_article) @variable . (word) @variable))
 (pronoun) @variable
 
+; An ordinal is not the end of a variable phrase: color the word after it too.
+(sentence [(indefinite_article) (definite_article)] . (word) @variable.ordinal . (word) @variable
+  (#match? @variable.ordinal "^(second|third|fourth|fifth|tweede|derde|vierde|vijfde|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|terceir[oa]|quart[oa]|deuxième|seconde?|troisième|quatrième|cinquième|second[oa]|terz[oa]|zweite[nrms]?|dritte[nrms]?|vierte[nrms]?|fünfte[nrms]?|andra|tredje|fjärde|femte|anden|andet|fjerde|drug[ai]|drugiego|trzeci|trzecia|trzeciego|czwart[ya]|piąt[ya])$"))
+(condition [(indefinite_article) (definite_article)] . (word) @variable.ordinal . (word) @variable
+  (#match? @variable.ordinal "^(second|third|fourth|fifth|tweede|derde|vierde|vijfde|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|terceir[oa]|quart[oa]|deuxième|seconde?|troisième|quatrième|cinquième|second[oa]|terz[oa]|zweite[nrms]?|dritte[nrms]?|vierte[nrms]?|fünfte[nrms]?|andra|tredje|fjärde|femte|anden|andet|fjerde|drug[ai]|drugiego|trzeci|trzecia|trzeciego|czwart[ya]|piąt[ya])$"))
+
 ; A variable id such as X or T1. In a fact it is a name.
-(condition (word) @variable (#match? @variable "^[A-Z][0-9]*$"))
-(rule conclusion: (sentence (word) @variable (#match? @variable "^[A-Z][0-9]*$")))
-(aggregate (sentence (word) @variable (#match? @variable "^[A-Z][0-9]*$")))
-(prolog_goal (word) @variable (#match? @variable "^[A-Z][0-9]*$"))
-(parenthesized (word) @variable (#match? @variable "^[A-Z][0-9]*$"))
+(condition (word) @short (#match? @short "^[A-Z][0-9]*$"))
+(rule conclusion: (sentence (word) @short (#match? @short "^[A-Z][0-9]*$")))
+(aggregate (sentence (word) @short (#match? @short "^[A-Z][0-9]*$")))
+(prolog_goal (word) @short (#match? @short "^[A-Z][0-9]*$"))
+(parenthesized (word) @short (#match? @short "^[A-Z][0-9]*$"))
 
 ; -------------------------------------------------------------------- Values
 
-(string) @string
+(string) @value
 (number) @number
 (date) @number
 (date_time) @number
-(boolean) @constant.builtin
-(url) @string.special.url
-(prefixed_name) @property
+(boolean) @value
+(url) @value
+(prefixed_name) @value
 
 ; ----------------------------------------------------- Operators, punctuation
 
-(comparison_operator) @operator
-(arithmetic_operator) @operator
-"\\+" @operator
-(compute "=" @operator)
-(assignment "=" @operator)
+(comparison_operator) @structure
+(arithmetic_operator) @structure
+"\\+" @negation
+(compute "=" @structure)
+(assignment "=" @structure)
 
-((word) @function.builtin . (parenthesized)
-  (#match? @function.builtin "^(ceiling|floor|round|truncate|integer|abs|sqrt)$"))
+((word) @function . (parenthesized)
+  (#match? @function "^(ceiling|floor|round|truncate|integer|abs|sqrt)$"))
 
 ["." "," ";" ":" "|"] @punctuation.delimiter
 ["(" ")" "[" "]"] @punctuation.bracket
 
 ; ----------------------------------------------------------- Quantity models
 
-["model" "given" "require" "compute" "expect"] @keyword
+["model" "given" "require" "compute" "expect"] @structure
 
-(model_name) @label
-(scenario_name) @label
-(type) @type
-(unit) @type
+(model_name) @value
+(scenario_name) @value
+(type) @value
+(unit) @value
 (identifier) @variable
-(call function: (identifier) @function.builtin)
+(call function: (identifier) @function)

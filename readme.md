@@ -18,6 +18,7 @@ One grammar reads the ten languages of the specification. The scanner takes the 
 | `vocabulary.json` | The keywords of each language |
 | `src/vocabulary.h` | Generated from `vocabulary.json` by `scripts/vocabulary.mjs` |
 | `queries/highlights.scm` | Highlights |
+| `palettes.json` | The colors of the roles of the highlight query |
 | `test/` | Corpus and highlight tests |
 
 `src/parser.c` is committed because editors such as Zed compile it directly.
@@ -26,6 +27,26 @@ One grammar reads the ten languages of the specification. The scanner takes the 
 make generate
 make test
 ```
+
+## Colors
+
+`queries/highlights.scm` is the only highlight query of LE. Each capture name is a role, not a kind of node:
+
+| Role | Meaning |
+|------|---------|
+| `variable` | What changes: places, variables, identifiers of a model. `variable.ordinal` is the ordinal in `a second date` |
+| `short` | The short name of a variable: the `D` of `a date D` |
+| `relation` | The fixed words of a template |
+| `value` | What is fixed: names, strings, prefixed names, units |
+| `number` | Numbers and dates |
+| `structure` | Headers, connectives, operators |
+| `negation` | A negation, because it reverses the meaning |
+
+`function`, `comment` and `punctuation.*` are also captures. For the same node, a later pattern wins, and an inner node wins from an outer node.
+
+`palettes.json` gives the colors. `palettes` has a style for each role in each palette. `common` has the styles of `function`, `punctuation` and `comment`, the same in all palettes. A style has the keys `color`, `font_style`, `font_weight` and `background_color`. To change the active palette, set `active` to the name of a palette.
+
+The language server le-language-server is the consumer of the query and of the palettes. The editors get the colors from it.
 
 ## What the tree contains
 
@@ -39,7 +60,7 @@ make test
 
 In LE, the templates of the document decide how a sentence is read. A grammar does not see them. A tool must resolve these points with the `template` nodes:
 
-- Which template a sentence matches, and where a variable phrase ends. The highlight query colors the article and the next word only: in `a second date`, `date` has no color.
+- Which template a sentence matches, and where a variable phrase ends. The highlight query colors the article and the next word, and after an ordinal from `second` to `fifth` one word more (the query has no word for `first`): in `a second date`, the three words have the color of a variable. In the variable phrase `a date of payment`, `of payment` has the color of the relation.
 - Whether an `and` or `or` inside a line joins two conditions. It is an `inline_connective`, because it can be a word of a template, as in `the minimum of A and B is C`.
 - Whether a new line without a connective starts a condition.
 - Whether a conditional word inside a line is an `if`, in languages where it has other meanings. Dutch `als` inside a line is an `if` only before `de`, `het` or a one-letter variable. Swedish `om` is an `if` only before a one-letter variable. At the start of a line the word is always an `if`.
