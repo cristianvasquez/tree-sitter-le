@@ -5,6 +5,10 @@
   "type": "commonjs",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristianvasquez/tree-sitter-le.git"
+  },
   "scripts": {
     "generate": "make generate",
     "test": "make test"
