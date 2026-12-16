@@ -98,3 +98,74 @@ the templates are:
             (word))
           (word)
           (word))))))
+
+==================
+An article in the fixed text of a template is a word
+==================
+
+the templates are:
+    *a person* has a monthly income of *an amount*,
+    *a company* is a person,
+    a dog has a tail.
+the knowledge base x includes:
+a person has a monthly income of an amount A
+    if a company is a person
+    and a dog has a tail.
+
+---
+
+(document
+  (templates
+    (template
+      (place
+        (indefinite_article)
+        (word))
+      (word)
+      (indefinite_article)
+      (word)
+      (word)
+      (word)
+      (place
+        (indefinite_article)
+        (word)))
+    (template
+      (place
+        (indefinite_article)
+        (word))
+      (word)
+      (indefinite_article)
+      (word))
+    (template
+      (indefinite_article)
+      (word)
+      (word)
+      (indefinite_article)
+      (word)))
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word)
+        (word)
+        (word)
+        (word)
+        (indefinite_article)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (indefinite_article)
+          (word)
+          (word)
+          (indefinite_article)
+          (word))
+        (condition
+          (indefinite_article)
+          (word)
+          (word)
+          (indefinite_article)
+          (word))))))

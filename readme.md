@@ -14,7 +14,7 @@ One grammar reads the ten languages of the specification. The scanner takes the 
 | File | Content |
 |------|---------|
 | `grammar.js` | The grammar |
-| `src/scanner.c` | Keywords of the declared language, numbers, full stops, indentation |
+| `src/scanner.c` | Keywords of the declared language, numbers, full stops, indentation, fixed words of the templates |
 | `vocabulary.json` | The keywords of each language |
 | `src/vocabulary.h` | Generated from `vocabulary.json` by `scripts/vocabulary.mjs` |
 | `queries/highlights.scm` | Highlights |
@@ -33,6 +33,7 @@ make test
 - `conditions` holds the conditions at one indentation, with the connectives in the field `operator`. Read them from the top down. A connective that is indented deeper makes a `condition_group`.
 - `negation`, `universal`, `aggregate` and `alternatives` contain the deeper lines that follow them.
 - In a numbered body, the items are a flat list. The designator (`2.2.1.`) gives the level.
+- An article in a sentence is an article node only when it can start a variable phrase. With the template `*a person* has a monthly income of *an amount*`, the `a` of `a monthly` is a `word` in the sentences after it. The scanner knows only the templates that are before the sentence in the same file, and compares the article and the next word. If the next word also starts a place (`*a person*`), the article stays an article.
 
 ## What the tree cannot contain
 

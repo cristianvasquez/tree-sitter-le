@@ -2,7 +2,8 @@
 //
 // The same word is a keyword in one language and a plain word in another, and
 // "and" groups conditions by the indentation of its line. So the scanner keeps
-// the declared language and a stack of open groups of conditions.
+// the declared language and a stack of open groups of conditions. It also keeps
+// the fixed words of the templates, to tell "a monthly income of" from "a person".
 
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
@@ -53,6 +54,9 @@ enum LevelKind { GROUP, CONSTRUCT, UNIVERSAL, ALTERNATIVES };
 #define UNSET (-1)
 #define MAX_LEVELS 64
 #define MAX_INDENT 4000
+#define MAX_PHRASES 240  // the state must fit in the buffer of tree-sitter
+
+enum Place { NO_PLACE, PLACE_START, IN_PLACE };
 
 // An open group of conditions. A line that starts with a connective belongs
 // to the group when its indentation is greater than `floor`.
@@ -72,9 +76,18 @@ typedef struct {
     int16_t line_indent;
     int16_t entry_indent;
     int16_t root_base;
+    bool in_templates;       // in a section that declares templates
+    bool has_place;          // the template has a place between stars
+    uint8_t place;           // enum Place
+    uint8_t phrase_count;
+    uint8_t template_start;  // phrase_count at the start of the template
     uint8_t depth;
+    // Hashes, see "Words of the templates".
+    uint16_t phrases[MAX_PHRASES];
     Level levels[MAX_LEVELS];
 } Scanner;
+
+_Static_assert(sizeof(Scanner) <= TREE_SITTER_SERIALIZATION_BUFFER_SIZE, "the state is too large");
 
 static void reset_body(Scanner *s) {
     s->in_body = s->numbered = s->entry_pending = false;
@@ -187,6 +200,41 @@ static bool phrase_inside(const Scanner *s, const Buffer *b, int symbol) {
         }
     }
     return false;
+}
+
+// --------------------------------------------------- Words of the templates
+
+// In "*a person* has a monthly income of *an amount*", "a monthly" is fixed
+// text and "a person" is not. The scanner keeps a hash of each article with the
+// next word outside the stars, and of the first word of each place. In a
+// sentence, an article is a plain word when it starts such a fixed text. When
+// the next word also starts a place, the article stays an article.
+
+static uint16_t hash_phrase(const char *first, unsigned n, const char *second, unsigned m) {
+    uint32_t h = 2166136261u;
+    for (unsigned i = 0; i < n; i++) h = (h ^ (uint8_t)first[i]) * 16777619u;
+    h = (h ^ ' ') * 16777619u;
+    for (unsigned i = 0; i < m; i++) h = (h ^ (uint8_t)second[i]) * 16777619u;
+    return (uint16_t)(h ^ (h >> 16));
+}
+
+static uint16_t hash_place(const char *word, unsigned n) { return hash_phrase("*", 1, word, n); }
+
+static bool knows(const Scanner *s, uint16_t hash) {
+    for (unsigned i = 0; i < s->phrase_count; i++) if (s->phrases[i] == hash) return true;
+    return false;
+}
+
+static void learn(Scanner *s, uint16_t hash) {
+    if (s->phrase_count < MAX_PHRASES && !knows(s, hash)) s->phrases[s->phrase_count++] = hash;
+}
+
+// Without stars, the articles of a template start its places: forget them.
+static void end_template(Scanner *s) {
+    if (!s->has_place) s->phrase_count = s->template_start;
+    s->template_start = s->phrase_count;
+    s->has_place = false;
+    s->place = NO_PLACE;
 }
 
 // ------------------------------------------------------------------- Lexing
@@ -420,6 +468,10 @@ static bool scan_start(Scanner *s, TSLexer *lexer, const bool *valid, bool first
         if (result == SENTENCE_START || !valid[SENTENCE_START]) return false;
         result = SENTENCE_START;
     }
+    if (result == HEADER_START) {
+        end_template(s);
+        s->in_templates = false;
+    }
     if (result == SENTENCE_START && s->in_query) start_body(s);
     s->in_query = false;
     lexer->result_symbol = (TSSymbol)result;
@@ -645,6 +697,9 @@ static void enter(Scanner *s, int symbol) {
         case QUERY:
             s->in_query = true;
             break;
+        case TEMPLATES_HEADER: case FUNCTIONS_HEADER:
+            s->in_templates = true;
+            break;
         case NOT_THE_CASE:
             if (s->in_body) push(s, CONSTRUCT, s->line_indent, UNSET);
             s->entry_pending = true;
@@ -688,10 +743,30 @@ static int inline_connective(const Scanner *s, TSLexer *lexer, bool is_and, cons
     return is_and ? INLINE_AND : INLINE_OR;
 }
 
+// Whether the article at the start of `b` is fixed text of a template. In a
+// template this learns it. `size` is the size of the article, whose token is
+// already marked. `b` can hold the words after it.
+static bool is_fixed_article(Scanner *s, TSLexer *lexer, Buffer *b, unsigned size) {
+    bool elided = size && b->text[size - 1] == '\'';
+    if (b->size == size) {
+        if (!is_space(lexer->lookahead)) return false;
+        skip_spaces(lexer);
+        append(b, ' ');
+        read_word(s, lexer, b, false, NULL, NULL);
+    }
+    unsigned start = elided ? size : size + 1, end = start;
+    while (end < b->size && b->text[end] != ' ') end++;
+    if (end <= start) return false;
+    uint16_t hash = hash_phrase(b->text, size, b->text + start, end - start);
+    if (!s->in_templates) return knows(s, hash) && !knows(s, hash_place(b->text + start, end - start));
+    learn(s, hash);
+    return false;
+}
+
 // `b` holds the first characters of the word when the caller read them.
 static bool scan_word(Scanner *s, TSLexer *lexer, const bool *valid, Buffer *b, bool capital, bool first_on_line, bool recovery) {
     int elision = -1, best = -1;
-    unsigned words = 0;
+    unsigned words = 0, best_size = 0;
 
     if (valid[OPENER] && !recovery) {
         // The declaration sets the language of the words after it.
@@ -789,6 +864,7 @@ static bool scan_word(Scanner *s, TSLexer *lexer, const bool *valid, Buffer *b, 
         }
         if (symbol >= 0) {
             best = symbol;
+            best_size = b->size;
             elision = -1;
             lexer->mark_end(lexer);
         }
@@ -832,9 +908,21 @@ static bool scan_word(Scanner *s, TSLexer *lexer, const bool *valid, Buffer *b, 
         append(b, ' ');
     }
 
-    if (best < 0) best = elision >= 0 ? elision : WORD;
+    if (best < 0) {
+        best = elision >= 0 ? elision : WORD;
+        if (elision >= 0) while (best_size < b->size && b->text[best_size++] != '\'') {}
+    }
     if (!valid[best]) return false;
-    if (!recovery) enter(s, best);
+    if (!recovery) {
+        bool article = best == DEFINITE_ARTICLE || best == INDEFINITE_ARTICLE || best == QUANTIFIER;
+        if (s->place == PLACE_START && !article) {
+            if (s->in_templates && best == WORD) learn(s, hash_place(b->text, b->size));
+            s->place = IN_PLACE;
+        } else if (s->place == NO_PLACE && article && valid[WORD] && is_fixed_article(s, lexer, b, best_size)) {
+            best = WORD;
+        }
+        enter(s, best);
+    }
     lexer->result_symbol = (TSSymbol)best;
     return true;
 }
@@ -857,13 +945,14 @@ static bool scan_place_open(TSLexer *lexer) {
     return false;
 }
 
-static bool scan_comma(const Scanner *s, TSLexer *lexer, const bool *valid) {
+static bool scan_comma(Scanner *s, TSLexer *lexer, const bool *valid) {
     advance(lexer);
     lexer->mark_end(lexer);
     if (valid[TEMPLATE_COMMA]) {
         skip_blanks(lexer);
         // A comma inside a line belongs to the words of the template.
         if (!at_line_end(lexer) && lexer->lookahead != '*' && lexer->lookahead != '%' && lexer->lookahead != '#') return false;
+        end_template(s);
         lexer->result_symbol = TEMPLATE_COMMA;
         return true;
     }
@@ -943,6 +1032,7 @@ static bool scan(Scanner *s, TSLexer *lexer, const bool *valid) {
             if (!valid[STOP]) return false;
             lexer->mark_end(lexer);
             reset_body(s);
+            end_template(s);
             lexer->result_symbol = STOP;
             return true;
         }
@@ -1041,10 +1131,15 @@ static bool scan(Scanner *s, TSLexer *lexer, const bool *valid) {
             advance(lexer);
             lexer->mark_end(lexer);
             if (valid[PLACE_CLOSE] && !recovery) {
+                s->place = NO_PLACE;
                 lexer->result_symbol = PLACE_CLOSE;
                 return true;
             }
             if (!valid[PLACE_OPEN] || !scan_place_open(lexer)) return false;
+            if (!recovery) {
+                s->place = PLACE_START;
+                s->has_place = true;
+            }
             lexer->result_symbol = PLACE_OPEN;
             return true;
         case ',':
@@ -1073,19 +1168,27 @@ void *tree_sitter_le_external_scanner_create(void) {
 
 void tree_sitter_le_external_scanner_destroy(void *payload) { ts_free(payload); }
 
-// The used part of the state: the levels come last.
+// The used part of the state: the phrases and the levels come last.
 unsigned tree_sitter_le_external_scanner_serialize(void *payload, char *buffer) {
     Scanner *s = payload;
-    unsigned size = offsetof(Scanner, levels) + s->depth * sizeof(Level);
-    memcpy(buffer, s, size);
-    return size;
+    unsigned head = offsetof(Scanner, phrases), phrases = s->phrase_count * sizeof *s->phrases;
+    unsigned levels = s->depth * sizeof(Level);
+    memcpy(buffer, s, head);
+    memcpy(buffer + head, s->phrases, phrases);
+    memcpy(buffer + head + phrases, s->levels, levels);
+    return head + phrases + levels;
 }
 
 void tree_sitter_le_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Scanner *s = payload;
     memset(s, 0, sizeof *s);
     reset_body(s);
-    if (length) memcpy(s, buffer, length);
+    if (!length) return;
+    unsigned head = offsetof(Scanner, phrases);
+    memcpy(s, buffer, head);
+    unsigned phrases = s->phrase_count * sizeof *s->phrases;
+    memcpy(s->phrases, buffer + head, phrases);
+    memcpy(s->levels, buffer + head + phrases, s->depth * sizeof(Level));
 }
 
 bool tree_sitter_le_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
