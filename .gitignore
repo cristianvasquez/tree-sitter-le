@@ -43,3 +43,5 @@ dist/
 *.idb
 *.pdb
 
+# roborev snapshots
+/.roborev/
