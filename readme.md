@@ -60,7 +60,7 @@ The language server le-language-server is the consumer of the query and of the p
 
 In LE, the templates of the document decide how a sentence is read. A grammar does not see them. A tool must resolve these points with the `template` nodes:
 
-- Which template a sentence matches, and where a variable phrase ends. The highlight query colors the article and the next word, and after an ordinal one word more: in `a second date`, the three words have the color of a variable. In the variable phrase `a date of payment`, `of payment` has the color of the relation.
+- Which template a sentence matches, and where a variable phrase ends. The highlight query colors the article and the next word, and after an ordinal from `second` to `fifth` one word more (the query has no word for `first`): in `a second date`, the three words have the color of a variable. In the variable phrase `a date of payment`, `of payment` has the color of the relation.
 - Whether an `and` or `or` inside a line joins two conditions. It is an `inline_connective`, because it can be a word of a template, as in `the minimum of A and B is C`.
 - Whether a new line without a connective starts a condition.
 - Whether a conditional word inside a line is an `if`, in languages where it has other meanings. Dutch `als` inside a line is an `if` only before `de`, `het` or a one-letter variable. Swedish `om` is an `if` only before a one-letter variable. At the start of a line the word is always an `if`.
