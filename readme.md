@@ -2,65 +2,63 @@
 space-uri: https://res.internal/space/263c08a9f8884215c0e6fd3183ce7ca5d7d19418
 tags: [repo/rdf]
 ---
+# tree-sitter-le
 
-# [tree-sitter-le](https://res.internal/repo/263c08a9f8884215c0e6fd3183ce7ca5d7d19418)
+A [tree-sitter](https://github.com/tree-sitter/tree-sitter) grammar for Logical English (files `.le`). An editor or a tool can use it to parse and highlight LE files.
 
-Logical English (LE) grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), with a highlight query. It follows the [LE specification of eyemind](https://eyereasoner.github.io/eyemind/LE-SPEC) (eyemind 1.0.1).
+Logical English (LE) is a language for rules that people can read and a computer can run. You declare sentence templates. Then you write facts, rules and queries with those sentences. The [LE specification of eyemind](https://eyereasoner.github.io/eyemind/LE-SPEC) defines the language.
 
-One grammar reads the ten languages of the specification. The scanner takes the language from the declaration (`de doeltaal is: prolog.`); the default is English. Keywords have the same node type in every language: `"if"` also names `als`, `si` and `wenn`.
+```
+the templates are:
+*a person* is eligible for *a benefit*.
+*a person* lives in *a place*.
 
-## Files
+the knowledge base housing includes:
+Alice lives in Diemen.
+a person is eligible for housing support
+if the person lives in Diemen.
 
-| File | Content |
-|------|---------|
-| `grammar.js` | The grammar |
-| `src/scanner.c` | Keywords of the declared language, numbers, full stops, indentation, fixed words of the templates |
-| `vocabulary.json` | The keywords of each language |
-| `src/vocabulary.h` | Generated from `vocabulary.json` by `scripts/vocabulary.mjs` |
-| `queries/highlights.scm` | Highlights |
-| `palettes.json` | The colors of the roles of the highlight query |
-| `test/` | Corpus and highlight tests |
-
-`src/parser.c` is committed because editors such as Zed compile it directly.
-
-```sh
-make generate
-make test
+query eligibility is:
+which person is eligible for which benefit.
 ```
 
-## Colors
+The answer to the query is `Alice is eligible for housing support.` To run a program, use [eyemind](https://github.com/eyereasoner/eyemind).
 
-`queries/highlights.scm` is the only highlight query of LE. Each capture name is a role, not a kind of node:
+## Functions
 
-| Role | Meaning |
-|------|---------|
-| `variable` | What changes: places, variables, identifiers of a model. `variable.ordinal` is the ordinal in `a second date` |
-| `short` | The short name of a variable: the `D` of `a date D` |
-| `relation` | The fixed words of a template |
-| `value` | What is fixed: names, strings, prefixed names, units |
-| `number` | Numbers and dates |
-| `structure` | Headers, connectives, operators |
-| `negation` | A negation, because it reverses the meaning |
+- **Syntax tree:** each section is a node, with its templates, facts, rules and queries as children.
+- **Highlight query:** `queries/highlights.scm` gives each part of a sentence a role, for example variable, relation or value.
+- **Colors:** `palettes.json` has color palettes for these roles. The palettes are for a dark theme.
+- **Ten languages:** one grammar reads the ten languages of the specification. A file declares its language, for example `de doeltaal is: prolog.` for Dutch. The default is English.
 
-`function`, `comment` and `punctuation.*` are also captures. For the same node, a later pattern wins, and an inner node wins from an outer node.
+The grammar follows the specification of eyemind 1.0.1.
 
-`palettes.json` gives the colors. `palettes` has a style for each role in each palette. `common` has the styles of `function`, `punctuation` and `comment`, the same in all palettes. A style has the keys `color`, `font_style`, `font_weight` and `background_color`. To change the active palette, set `active` to the name of a palette.
+## Use
 
-The language server le-language-server is the consumer of the query and of the palettes. The editors get the colors from it.
+There is no published package yet. Use a checkout. The repository contains the generated parser (`src/parser.c`), thus you do not have to generate it.
 
-## What the tree contains
+To see the syntax tree of a file, run the [tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/) in this folder:
 
-- Each section is a node (`templates`, `knowledge_base`, `scenario`, `query`, ...), with its sentences as children (`template`, `fact`, `rule`, `expectation`, ...).
-- `conditions` holds the conditions at one indentation, with the connectives in the field `operator`. Read them from the top down. A connective that is indented deeper makes a `condition_group`.
-- `negation`, `universal`, `aggregate` and `alternatives` contain the deeper lines that follow them.
-- In a numbered body, the items are a flat list. The designator (`2.2.1.`) gives the level.
-- An article in a sentence is an article node only when it can start a variable phrase. With the template `*a person* has a monthly income of *an amount*`, the `a` of `a monthly` is a `word` in the sentences after it. The scanner knows only the templates that are before the sentence in the same file, and compares the article and the next word. If the next word also starts a place (`*a person*`), the article stays an article.
+```sh
+tree-sitter parse <file>.le
+```
 
-## What the tree cannot contain
+## Limits
 
-In LE, the templates of the document decide how a sentence is read. A grammar does not see them. A tool must resolve these points with the `template` nodes:
+In LE, the templates of the document decide how to read a sentence. A grammar cannot use them fully. Thus the tree does not show which template a sentence matches, or where a variable phrase ends. le-language-server finds the template of each sentence.
 
-- Which template a sentence matches, and where a variable phrase ends. The highlight query colors the article and the next word, and after an ordinal from `second` to `fifth` one word more (the query has no word for `first`, and only some of the Polish case forms): in `a second date`, the three words have the color of a variable. In the variable phrase `a date of payment`, `of payment` has the color of the relation.
-- Whether an `and` or `or` inside a line joins two conditions. It is an `inline_connective`, because it can be a word of a template, as in `the minimum of A and B is C`.
-- Whether a new line without a connective starts a condition.
-- Whether a conditional word inside a line is an `if`, in languages where it has other meanings. Dutch `als` inside a line is an `if` only before `de`, `het` or a one-letter variable. Swedish `om` is an `if` only before a one-letter variable. At the start of a line the word is always an `if`.
+The [development document](docs/development.md#what-the-tree-cannot-contain) gives all the limits.
+
+## Related projects
+
+- le-language-server: the language server, which uses this grammar for its highlighting.
+- vscode-le: the extension for VS Code.
+- zed-le: the extension for Zed.
+
+## Develop
+
+See [docs/development.md](docs/development.md).
+
+## License
+
+[MIT](LICENSE)
