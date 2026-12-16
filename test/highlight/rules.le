@@ -1,0 +1,24 @@
+de doeltaal is: prolog.
+% <- keyword
+%               ^ constant.builtin
+
+de kennisbank verhuur bevat:
+% <- keyword
+%             ^ label
+%                     ^ keyword
+
+een huurder betaalt 12 euro
+% <- variable
+%   ^ variable
+%                   ^ number
+    als de huurder geldt als student
+%   ^ keyword
+%          ^ variable
+    en X > 3.
+%   ^ keyword
+%      ^ variable
+%        ^ operator
+%          ^ number
+
+jan geldt als "student".
+%             ^ string

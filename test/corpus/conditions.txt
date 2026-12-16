@@ -1,0 +1,586 @@
+==================
+Connectives at one indentation
+==================
+
+the knowledge base demo includes:
+a person is eligible
+    if the person is a resident
+    or the person is a citizen
+    and the person is an adult.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (indefinite_article)
+          (word))
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (indefinite_article)
+          (word))
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (indefinite_article)
+          (word))))))
+
+==================
+A deeper connective binds tighter
+==================
+
+the knowledge base demo includes:
+a person is eligible
+    if the person is a resident
+    or the person is a citizen
+        and the person is an adult
+    and the person is known.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (indefinite_article)
+          (word))
+        (condition_group
+          (condition
+            (definite_article)
+            (word)
+            (word)
+            (indefinite_article)
+            (word))
+          (condition
+            (definite_article)
+            (word)
+            (word)
+            (indefinite_article)
+            (word)))
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word))))))
+
+==================
+A negation takes the deeper lines
+==================
+
+the knowledge base demo includes:
+a person is eligible
+    if it is not the case that
+        the person is banned
+        or the person is dead
+    and the person is known.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (negation
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (word))
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (word))))
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word))))))
+
+==================
+A universal condition
+==================
+
+the knowledge base demo includes:
+a set is good
+    if for all cases in which
+        a thing is in the set
+        and the thing is big
+            or the thing is red
+    it is the case that
+        the thing is fine.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (universal
+          (conditions
+            (condition
+              (indefinite_article)
+              (word)
+              (word)
+              (word)
+              (definite_article)
+              (word))
+            (condition_group
+              (condition
+                (definite_article)
+                (word)
+                (word)
+                (word))
+              (condition
+                (definite_article)
+                (word)
+                (word)
+                (word))))
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (word))))))))
+
+==================
+Aggregates
+==================
+
+the knowledge base demo includes:
+a person owes a total
+    if the total is the sum of each fee such that
+        the person paid the fee
+        and the fee > 2
+    and the person is known.
+L is complete if L is a collection of X where X is good.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (indefinite_article)
+        (word))
+      (conditions
+        (aggregate
+          (sentence
+            (definite_article)
+            (word))
+          (aggregate_operation)
+          (sentence
+            (word))
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (definite_article)
+              (word))
+            (condition
+              (definite_article)
+              (word)
+              (comparison_operator)
+              (number))))
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word))))
+    (rule
+      (sentence
+        (word)
+        (word)
+        (word))
+      (conditions
+        (aggregate
+          (sentence
+            (word))
+          (aggregate_operation)
+          (sentence
+            (word))
+          (conditions
+            (condition
+              (word)
+              (word)
+              (word))))))))
+
+==================
+Grouped alternatives
+==================
+
+the knowledge base demo includes:
+a person is eligible
+    if any of:
+        the person is a resident
+        the person is a citizen
+            and the person is an adult
+    and the person is known.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (alternatives
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (indefinite_article)
+              (word)))
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (indefinite_article)
+              (word))
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (indefinite_article)
+              (word))))
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word))))))
+
+==================
+A numbered body
+==================
+
+the knowledge base demo includes:
+an entity must register if:
+    1. the entity is a not-for-profit; and
+    2. either:
+    2.1. the entity has a turnover
+    2.2. all of:
+    2.2.1. the turnover is a projection; and
+    2.2.2. the turnover >= 150000.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (numbered_conditions
+        (numbered_condition
+          (designator)
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (indefinite_article)
+              (word))))
+        (numbered_condition
+          (designator))
+        (numbered_condition
+          (designator)
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (indefinite_article)
+              (word))))
+        (numbered_condition
+          (designator))
+        (numbered_condition
+          (designator)
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (indefinite_article)
+              (word))))
+        (numbered_condition
+          (designator)
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (comparison_operator)
+              (number))))))))
+
+==================
+Only if, source scope and integrity constraint
+==================
+
+the knowledge base demo includes:
+a bird may fly only if the bird is ready.
+a claim is accepted if the claim is reported according to verified.
+it must not be true that a bird is lost.
+it is unknown whether a payment is approved.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word))))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word)
+          (source
+            (word)))))
+    (constraint
+      (conditions
+        (condition
+          (indefinite_article)
+          (word)
+          (word)
+          (word))))
+    (assumption
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word)))))
+
+==================
+An inline connective does not split the condition
+==================
+
+the knowledge base demo includes:
+A is the least if the minimum of A and B is A.
+A is odd if A is odd and it is not the case that A is even.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (word)
+        (word)
+        (definite_article)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word)
+          (inline_connective)
+          (word)
+          (word)
+          (word))))
+    (rule
+      (sentence
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (word)
+          (word)
+          (word))
+        (negation
+          (conditions
+            (condition
+              (word)
+              (word)
+              (word))))))))
+
+==================
+Arithmetic and explicit variables
+==================
+
+the knowledge base demo includes:
+a price is fair if the price = (the cost + 1) * 2 and *the cost* * 2 > 7 and A*B <= -3.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (comparison_operator)
+          (parenthesized
+            (definite_article)
+            (word)
+            (arithmetic_operator)
+            (number))
+          (arithmetic_operator)
+          (number)
+          (inline_connective)
+          (place
+            (definite_article)
+            (word))
+          (arithmetic_operator)
+          (number)
+          (comparison_operator)
+          (number)
+          (inline_connective)
+          (word)
+          (arithmetic_operator)
+          (word)
+          (comparison_operator)
+          (arithmetic_operator)
+          (number))))))
+
+==================
+A Prolog goal
+==================
+
+the knowledge base demo includes:
+a site is reached
+    if prolog route(the place, X), \+ closed([X | T]) ; X =< 3
+    and the site is open.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (prolog_goal
+          (word)
+          (parenthesized
+            (definite_article)
+            (word)
+            (word))
+          (word)
+          (parenthesized
+            (list
+              (word)
+              (word)))
+          (word)
+          (comparison_operator)
+          (number))
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word))))))
+
+==================
+A fact can hold the words of connectives
+==================
+
+the knowledge base demo includes:
+Tom and Jerry or Ann are friends.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (fact
+      (sentence
+        (word)
+        (word)
+        (word)
+        (word)
+        (word)
+        (word)
+        (word)))))

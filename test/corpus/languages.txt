@@ -1,0 +1,207 @@
+==================
+Nederlands
+==================
+
+de doeltaal is: prolog.
+de sjablonen zijn: *een overeenkomst* geldt als koop.
+de kennisbank test bevat:
+een overeenkomst is geldig
+    als de overeenkomst geldt als koop
+    en het is niet zo dat de overeenkomst geldt als dienst.
+jasbestelling geldt als koop.
+
+---
+
+(document
+  (target_language
+    (word))
+  (templates
+    (template
+      (place
+        (indefinite_article)
+        (word))
+      (word)
+      (word)
+      (word)))
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word)
+          (word))
+        (negation
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (word)
+              (word))))))
+    (fact
+      (sentence
+        (word)
+        (word)
+        (word)
+        (word)))))
+
+==================
+Français, with elisions and a decimal comma
+==================
+
+la langue cible est: prolog.
+la base de connaissances essai comprend:
+l'article vaut 1.250,5 si l'article n'est pas gratuit.
+requête poids est: Kiwi pèse quel poids.
+
+---
+
+(document
+  (target_language
+    (word))
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (definite_article)
+        (word)
+        (word)
+        (number))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word)
+          (negation_word)
+          (word)))))
+  (query
+    (name
+      (word))
+    (conditions
+      (condition
+        (word)
+        (word)
+        (question_word)
+        (word)))))
+
+==================
+Deutsch, with a comma before dass
+==================
+
+Die Zielsprache ist: prolog.
+Die Wissensbasis Versuch enthält:
+ein Kind ist frei, wenn es ist nicht der Fall, dass das Kind gebunden ist.
+Ben ist am 01.02.2020 geboren.
+
+---
+
+(document
+  (target_language
+    (word))
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (negation
+          (conditions
+            (condition
+              (definite_article)
+              (word)
+              (word)
+              (word))))))
+    (fact
+      (sentence
+        (word)
+        (word)
+        (word)
+        (date)
+        (word)))))
+
+==================
+Português: "e" joins conditions and "E" is a variable
+==================
+
+a linguagem alvo é: prolog.
+a base de conhecimento teste inclui:
+E é bom
+    se E é novo
+    e E é belo.
+
+---
+
+(document
+  (target_language
+    (word))
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (word)
+          (word)
+          (word))
+        (condition
+          (word)
+          (word)
+          (word))))))
+
+==================
+Polski
+==================
+
+językiem docelowym jest: prolog.
+baza wiedzy test zawiera:
+pewna osoba jest śmiertelna jeżeli ta osoba jest człowiekiem.
+zapytanie kto jest: która osoba jest śmiertelna.
+
+---
+
+(document
+  (target_language
+    (word))
+  (knowledge_base
+    (name
+      (word))
+    (rule
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word)))))
+  (query
+    (name
+      (word))
+    (conditions
+      (condition
+        (question_word)
+        (word)
+        (word)
+        (word)))))

@@ -1,0 +1,12 @@
+{
+  "name": "tree-sitter-le",
+  "version": "0.1.0",
+  "description": "Logical English grammar for tree-sitter",
+  "type": "commonjs",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "generate": "make generate",
+    "test": "make test"
+  }
+}

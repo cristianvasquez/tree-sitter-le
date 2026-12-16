@@ -1,0 +1,78 @@
+==================
+Values
+==================
+
+scenario values is:
+    a is 42.
+    a is 1,000,000.5.
+    a is 1e-5.
+    a is 2021-10-09.
+    a is 2018-06-29T10:30:00Z.
+    a is https://example.org/a::b.
+    a is ex:b.
+    a is [1, "two", 3rd].
+    a is true.
+    CO₂ is don't-know and Ann's.
+
+---
+
+(document
+  (scenario
+    (name
+      (word))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (number)))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (number)))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (number)))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (date)))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (date_time)))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (url)))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (prefixed_name)))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (list
+          (number)
+          (string)
+          (word))))
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (boolean)))
+    (fact
+      (sentence
+        (word)
+        (word)
+        (word)
+        (word)
+        (word)
+        (word)))))

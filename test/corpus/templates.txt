@@ -1,0 +1,100 @@
+==================
+Templates are separated by full stops and by commas
+==================
+
+the templates are:
+    *a person* is human,
+    *a thing*'s price, in euros, is *an amount*.
+    a person has a balance.
+the functions are:
+    the double of *a number* is *a value*.
+
+---
+
+(document
+  (templates
+    (template
+      (place
+        (indefinite_article)
+        (word))
+      (word)
+      (word))
+    (template
+      (place
+        (indefinite_article)
+        (word))
+      (word)
+      (word)
+      (word)
+      (word)
+      (word)
+      (place
+        (indefinite_article)
+        (word)))
+    (template
+      (indefinite_article)
+      (word)
+      (word)
+      (indefinite_article)
+      (word)))
+  (functions
+    (template
+      (definite_article)
+      (word)
+      (word)
+      (place
+        (indefinite_article)
+        (word))
+      (word)
+      (place
+        (indefinite_article)
+        (word)))))
+
+==================
+Additions to a template
+==================
+
+the templates are:
+    *a person* says that *a sentence*; synonym *a sentence* is said by *a person*,
+    *a payment* is approved; assumable; opposite: *a payment* is refused.
+
+---
+
+(document
+  (templates
+    (template
+      (place
+        (indefinite_article)
+        (word))
+      (word)
+      (word)
+      (place
+        (indefinite_article)
+        (word))
+      (annotation
+        (template
+          (place
+            (indefinite_article)
+            (word))
+          (word)
+          (word)
+          (word)
+          (place
+            (indefinite_article)
+            (word)))))
+    (template
+      (place
+        (indefinite_article)
+        (word))
+      (word)
+      (word)
+      (annotation
+        (mark
+          (word)))
+      (annotation
+        (template
+          (place
+            (indefinite_article)
+            (word))
+          (word)
+          (word))))))

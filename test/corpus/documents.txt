@@ -1,0 +1,215 @@
+==================
+Language declaration
+==================
+
+the target language is: prolog.
+
+---
+
+(document
+  (target_language
+    (word)))
+
+==================
+Contract, section marker and rule label
+==================
+
+the contract loans states that:
+section general is:
+rule 7a with provenance "Act 1990", confer "Art. 3":
+a loan is late if the loan is overdue.
+
+---
+
+(document
+  (contract
+    (name
+      (word))
+    (section_marker
+      (name
+        (word)))
+    (rule
+      (rule_label
+        (name
+          (word))
+        (source
+          (string))
+        (provenance
+          (source
+            (string))))
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (word))
+      (conditions
+        (condition
+          (definite_article)
+          (word)
+          (word)
+          (word))))))
+
+==================
+A sentence that starts like a header is a fact
+==================
+
+the knowledge base demo includes:
+the contract is signed.
+the knowledge base is old.
+the scenario of Ann is good.
+
+---
+
+(document
+  (knowledge_base
+    (name
+      (word))
+    (fact
+      (sentence
+        (definite_article)
+        (word)
+        (word)
+        (word)))
+    (fact
+      (sentence
+        (definite_article)
+        (word)
+        (word)
+        (word)
+        (word)))
+    (fact
+      (sentence
+        (definite_article)
+        (word)
+        (word)
+        (word)
+        (word)
+        (word)))))
+
+==================
+Included resources
+==================
+
+the knowledge base demo includes these resources: routes.pl, ../lib/rules, https://example.org/a.le.
+the knowledge base demo includes these scenarios: cases.
+
+---
+
+(document
+  (include
+    (name
+      (word))
+    (resource)
+    (resource)
+    (resource))
+  (include
+    (name
+      (word))
+    (resource)))
+
+==================
+Prefixes, RDF properties, constants and ontology
+==================
+
+the prefixes are: ex is https://example.org/.
+the RDF properties are:
+    *a person* works for *an organisation* is ex:worksFor.
+    *a thing* is a *a kind* is rdf:type.
+the constants are: the fee is 5.
+the ontology is: a student is a person.
+
+---
+
+(document
+  (prefixes
+    (prefix
+      (word)
+      (url)))
+  (rdf_properties
+    (rdf_property
+      (template
+        (place
+          (indefinite_article)
+          (word))
+        (word)
+        (word)
+        (place
+          (indefinite_article)
+          (word)))
+      (prefixed_name))
+    (rdf_property
+      (template
+        (place
+          (indefinite_article)
+          (word))
+        (word)
+        (indefinite_article)
+        (place
+          (indefinite_article)
+          (word)))
+      (prefixed_name)))
+  (constants
+    (constant
+      (sentence
+        (definite_article)
+        (word))
+      (value
+        (number))))
+  (ontology
+    (fact
+      (sentence
+        (indefinite_article)
+        (word)
+        (word)
+        (indefinite_article)
+        (word)))))
+
+==================
+Comments
+==================
+
+% one
+# two
+the templates are: /* three */ *a bird* flies. % four
+
+---
+
+(document
+  (comment)
+  (comment)
+  (templates
+    (comment)
+    (template
+      (place
+        (indefinite_article)
+        (word))
+      (word)))
+  (comment))
+
+==================
+Sentences without a section
+==================
+
+a person is mortal if the person is human.
+Ann is human.
+
+---
+
+(document
+  (rule
+    (sentence
+      (indefinite_article)
+      (word)
+      (word)
+      (word))
+    (conditions
+      (condition
+        (definite_article)
+        (word)
+        (word)
+        (word))))
+  (fact
+    (sentence
+      (word)
+      (word)
+      (word))))

@@ -1,0 +1,77 @@
+==================
+A quantity model
+==================
+
+model Small-angle pendulum
+    given L : length
+    given g : acceleration
+    require L > 0 m
+    compute T : time = 2 * pi * sqrt(L / g)
+
+scenario bench
+    L = 100 cm
+    % a comment
+    g = 9.81 m/s^2
+    expect abs(T - 2.00 s) < 0.01 s
+
+---
+
+(document
+  (quantity_model
+    (model_name)
+    (given
+      (identifier)
+      (type))
+    (given
+      (identifier)
+      (type))
+    (require
+      (comparison
+        (identifier)
+        (comparison_operator)
+        (measurement
+          (number)
+          (unit))))
+    (compute
+      (identifier)
+      (type)
+      (binary_expression
+        (binary_expression
+          (measurement
+            (number))
+          (arithmetic_operator)
+          (identifier))
+        (arithmetic_operator)
+        (call
+          (identifier)
+          (binary_expression
+            (identifier)
+            (arithmetic_operator)
+            (identifier)))))
+    (model_scenario
+      (scenario_name)
+      (assignment
+        (identifier)
+        (measurement
+          (number)
+          (unit)))
+      (comment)
+      (assignment
+        (identifier)
+        (measurement
+          (number)
+          (unit)))
+      (expect
+        (comparison
+          (call
+            (identifier)
+            (binary_expression
+              (identifier)
+              (arithmetic_operator)
+              (measurement
+                (number)
+                (unit))))
+          (comparison_operator)
+          (measurement
+            (number)
+            (unit)))))))

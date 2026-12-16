@@ -1,0 +1,120 @@
+==================
+Facts, sources and expectations
+==================
+
+scenario s is, as stated in "report":
+    it is not the case that p1 is approved.
+    Bob pays 5, according to Ann, as stated in the ledger at page 3, because "x".
+    q expects answers ["a", b c] and unknowns ["z"].
+    q expects changes [["add: S"], ["remove: T"]].
+    q expects [a] and any unknowns.
+
+---
+
+(document
+  (scenario
+    (name
+      (word))
+    (source
+      (string))
+    (denial
+      (sentence
+        (word)
+        (word)
+        (word)))
+    (fact
+      (sentence
+        (word)
+        (word)
+        (number))
+      (provenance
+        (source
+          (word)))
+      (provenance
+        (source
+          (definite_article)
+          (word))
+        (source
+          (word)
+          (number)))
+      (provenance
+        (source
+          (string))))
+    (expectation
+      (name
+        (word))
+      (list
+        (string)
+        (word)
+        (word))
+      (list
+        (string)))
+    (expectation
+      (name
+        (word))
+      (list
+        (list
+          (string))
+        (list
+          (string))))
+    (expectation
+      (name
+        (word))
+      (list
+        (indefinite_article)))))
+
+==================
+Queries
+==================
+
+query one is: which person is eligible.
+query two is: for which event: the event happens.
+query three is: which minimal change to the scenario makes it the case that Bob pays 5.
+query four is:
+    Bob pays an amount
+    and the amount > 3.
+
+---
+
+(document
+  (query
+    (name
+      (word))
+    (conditions
+      (condition
+        (question_word)
+        (word)
+        (word)
+        (word))))
+  (query
+    (name
+      (word))
+    (sentence
+      (word))
+    (conditions
+      (condition
+        (definite_article)
+        (word)
+        (word))))
+  (query
+    (name
+      (word))
+    (conditions
+      (condition
+        (word)
+        (word)
+        (number))))
+  (query
+    (name
+      (word))
+    (conditions
+      (condition
+        (word)
+        (word)
+        (indefinite_article)
+        (word))
+      (condition
+        (definite_article)
+        (word)
+        (comparison_operator)
+        (number)))))

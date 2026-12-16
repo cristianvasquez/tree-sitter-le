@@ -1,0 +1,26 @@
+{
+  "grammars": [
+    {
+      "name": "le",
+      "camelcase": "LE",
+      "title": "Logical English",
+      "scope": "source.le",
+      "path": ".",
+      "file-types": ["le"],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(le|logical-english)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Logical English grammar for tree-sitter",
+    "authors": [{ "name": "Cristian Vasquez" }],
+    "links": {
+      "repository": "https://github.com/cristianvasquez/tree-sitter-le"
+    }
+  },
+  "bindings": {
+    "c": false, "go": false, "node": false, "python": false, "rust": false, "swift": false
+  }
+}
