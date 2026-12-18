@@ -49,7 +49,7 @@ The scanner takes the language from the declaration. A keyword has the same node
 
 A style has `color`, and optionally `font_style`, `font_weight` and `background_color`.
 
-le-language-server uses the query and the palettes. The editors get the colors from it. To send a change to the editors, see "Change the highlighting" in the development document of le-language-server.
+le-language-server (in `le-editor`) uses the query and the palettes. The editors get the colors from it. To send a change to the editors, see "Change the highlighting" in `le-editor/docs/development.md`.
 
 ## What the tree contains
 

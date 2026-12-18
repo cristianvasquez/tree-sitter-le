@@ -51,9 +51,7 @@ The [development document](docs/development.md#what-the-tree-cannot-contain) giv
 
 ## Related projects
 
-- [le-language-server](https://github.com/cristianvasquez/le-language-server): the language server, which uses this grammar for its highlighting.
-- [vscode-le](https://github.com/cristianvasquez/vscode-le): the extension for VS Code.
-- [zed-le](https://github.com/cristianvasquez/zed-le): the extension for Zed.
+- [le-editor](https://github.com/cristianvasquez/le-editor): the language server (`server/`), VS Code extension (`vscode/`) and Zed extension (`zed/`).
 
 ## Develop
 
