@@ -4,11 +4,11 @@ tags: [repo/rdf]
 ---
 # tree-sitter-le
 
-A [tree-sitter](https://github.com/tree-sitter/tree-sitter) grammar for Logical English (files `.le`). An editor or a tool can use it to parse and highlight LE files.
+A [Tree-sitter](https://github.com/tree-sitter/tree-sitter) grammar for Logical English (`.le` files), used by editors and tools to parse and highlight LE documents.
 
-Logical English (LE) is a language for rules that people can read and a computer can run. You declare sentence templates. Then you write facts, rules and queries with those sentences. The [LE specification of eyemind](https://eyereasoner.github.io/eyemind/LE-SPEC) defines the language.
+Logical English (LE) is a language for rules that people can read and computers can execute. You declare sentence templates, then write facts, rules, and queries using those templates. See the [eyemind LE specification](https://eyereasoner.github.io/eyemind/LE-SPEC) for the language definition.
 
-```
+```le
 the templates are:
 *a person* is eligible for *a benefit*.
 *a person* lives in *a place*.
@@ -22,36 +22,34 @@ query eligibility is:
 which person is eligible for which benefit.
 ```
 
-The answer to the query is `Alice is eligible for housing support.` To run a program, use [eyemind](https://github.com/eyereasoner/eyemind).
+The query evaluates to `Alice is eligible for housing support.` To run LE programs, use [eyemind](https://github.com/eyereasoner/eyemind).
 
-## Functions
+## Features
 
-- **Syntax tree:** each section is a node, with its templates, facts, rules and queries as children.
-- **Highlight query:** `queries/highlights.scm` gives each part of a sentence a role, for example variable, relation or value.
-- **Colors:** `palettes.json` has color palettes for these roles. The palettes are for a dark theme.
-- **Ten languages:** one grammar reads the ten languages of the specification. A file declares its language, for example `de doeltaal is: prolog.` for Dutch. The default is English.
-
-The grammar follows the specification of eyemind 1.0.1.
+- **Syntax tree:** parses each section (`templates`, `knowledge_base`, `scenario`, `query`, ...) and its child sentences.
+- **Highlight query:** `queries/highlights.scm` assigns each part of a sentence a semantic role (variable, relation, value, etc.).
+- **Color palettes:** `palettes.json` defines dark-theme palettes for those roles.
+- **Ten languages:** supports all ten languages in the eyemind 1.0.1 specification (declared at the top of a file, e.g., `de doeltaal is: prolog.` for Dutch; defaults to English).
 
 ## Use
 
-There is no published package yet. Use a checkout. The repository contains the generated parser (`src/parser.c`), thus you do not have to generate it.
+There is no published package yet; use a checkout. The generated parser (`src/parser.c`) is committed, so you do not need to regenerate it.
 
-To see the syntax tree of a file, run the [tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/) in this folder:
+To inspect the syntax tree of a file with the [Tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/):
 
 ```sh
 tree-sitter parse <file>.le
 ```
 
-## Limits
+## Limitations
 
-In LE, the templates of the document decide how to read a sentence. A grammar cannot use them fully. Thus the tree does not show which template a sentence matches, or where a variable phrase ends. le-language-server finds the template of each sentence.
+In Logical English, a document's declared templates determine how sentences are parsed, which a context-free grammar cannot fully resolve. The syntax tree therefore does not show which template a sentence matches or exact variable phrase boundaries; `le-language-server` (in [le-editor](https://github.com/cristianvasquez/le-editor)) handles template resolution.
 
-The [development document](docs/development.md#what-the-tree-cannot-contain) gives all the limits.
+See [docs/development.md](docs/development.md#what-the-tree-cannot-contain) for full details.
 
 ## Related projects
 
-- [le-editor](https://github.com/cristianvasquez/le-editor): the language server (`server/`), VS Code extension (`vscode/`) and Zed extension (`zed/`).
+- [le-editor](https://github.com/cristianvasquez/le-editor): the language server (`server/`), VS Code extension (`vscode/`), and Zed extension (`zed/`).
 
 ## Develop
 
