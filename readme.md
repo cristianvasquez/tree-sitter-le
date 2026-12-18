@@ -4,9 +4,9 @@ tags: [repo/rdf]
 ---
 # tree-sitter-le
 
-A [Tree-sitter](https://github.com/tree-sitter/tree-sitter) grammar for Logical English (`.le` files), used by editors and tools to parse and highlight LE documents.
+A [Tree-sitter](https://github.com/tree-sitter/tree-sitter) grammar for Logical English (`.le` files). An editor or tool can use this grammar to parse and highlight LE files.
 
-Logical English (LE) is a language for rules that people can read and computers can execute. You declare sentence templates, then write facts, rules, and queries using those templates. See the [eyemind LE specification](https://eyereasoner.github.io/eyemind/LE-SPEC) for the language definition.
+Logical English (LE) is a language for rules that people can read and computers can run. You declare sentence templates. Then you write facts, rules, and queries with those templates. The [eyemind LE specification](https://eyereasoner.github.io/eyemind/LE-SPEC) defines the language.
 
 ```le
 the templates are:
@@ -22,30 +22,30 @@ query eligibility is:
 which person is eligible for which benefit.
 ```
 
-The query evaluates to `Alice is eligible for housing support.` To run LE programs, use [eyemind](https://github.com/eyereasoner/eyemind).
+The answer to the query is `Alice is eligible for housing support.` To run an LE program, use [eyemind](https://github.com/eyereasoner/eyemind).
 
 ## Features
 
-- **Syntax tree:** parses each section (`templates`, `knowledge_base`, `scenario`, `query`, ...) and its child sentences.
-- **Highlight query:** `queries/highlights.scm` assigns each part of a sentence a semantic role (variable, relation, value, etc.).
-- **Color palettes:** `palettes.json` defines dark-theme palettes for those roles.
-- **Ten languages:** supports all ten languages in the eyemind 1.0.1 specification (declared at the top of a file, e.g., `de doeltaal is: prolog.` for Dutch; defaults to English).
+- **Syntax tree:** each section is a node, with its templates, facts, rules, and queries as children.
+- **Highlight query:** `queries/highlights.scm` gives each part of a sentence a role, such as variable, relation, or value.
+- **Colors:** `palettes.json` holds dark-theme color palettes for those roles.
+- **Ten languages:** one grammar reads all ten languages of the eyemind 1.0.1 specification. A file declares its language, such as `de doeltaal is: prolog.` for Dutch. The default is English.
 
 ## Use
 
-There is no published package yet; use a checkout. The generated parser (`src/parser.c`) is committed, so you do not need to regenerate it.
+No published package exists yet. Use a checkout. The repository contains the generated parser (`src/parser.c`), so you do not have to generate it.
 
-To inspect the syntax tree of a file with the [Tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/):
+To show the syntax tree of a file, run the [Tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/) in this folder:
 
 ```sh
 tree-sitter parse <file>.le
 ```
 
-## Limitations
+## Limits
 
-In Logical English, a document's declared templates determine how sentences are parsed, which a context-free grammar cannot fully resolve. The syntax tree therefore does not show which template a sentence matches or exact variable phrase boundaries; `le-language-server` (in [le-editor](https://github.com/cristianvasquez/le-editor)) handles template resolution.
+In LE, the templates of a document decide how to read a sentence. A grammar cannot use those templates fully. The tree does not show which template a sentence matches, or where a variable phrase ends. `le-language-server` (in [le-editor](https://github.com/cristianvasquez/le-editor)) finds the template of each sentence.
 
-See [docs/development.md](docs/development.md#what-the-tree-cannot-contain) for full details.
+The [development document](docs/development.md#what-the-tree-cannot-contain) lists all limits.
 
 ## Related projects
 
