@@ -1,9 +1,10 @@
 // Writes src/vocabulary.h, the phrase tables of the scanner, from vocabulary.json.
 // Each phrase is lower case, with one space between words.
-import fs from 'node:fs'
+const fs = require('node:fs');
+const path = require('node:path');
 
-const root = new URL('..', import.meta.url)
-const vocabulary = JSON.parse(fs.readFileSync(new URL('vocabulary.json', root), 'utf8'))
+const root = path.resolve(__dirname, '..');
+const vocabulary = JSON.parse(fs.readFileSync(path.join(root, 'vocabulary.json'), 'utf8'));
 
 // The scanner symbol of each entry of vocabulary.json.
 const SYMBOLS = {
@@ -58,30 +59,37 @@ const SYMBOLS = {
   PRONOUN: ['pronouns'],
   QUESTION_WORD: ['which', 'who', 'what', 'when', 'where'],
   BOOLEAN: ['boolFalse', 'boolTrue'],
-}
+};
+
 // Headers that every language writes in English.
 const ENGLISH = {
   FACTS_BACKGROUND: ['the facts background includes these resources'],
   ANNEXES: ['the annexes to the contract are'],
   PROLOG: ['prolog'],
-}
+};
 
-const product = (...lists) => lists.reduce((all, list) => all.flatMap((a) => list.map((b) => `${a} ${b}`)))
-const line = (symbol, phrase) => `    {${symbol}, ${JSON.stringify(phrase)}},`
+const product = (...lists) => lists.reduce((all, list) => all.flatMap((a) => list.map((b) => `${a} ${b}`)));
+const line = (symbol, phrase) => `    {${symbol}, ${JSON.stringify(phrase)}},`;
 
-const languages = Object.entries(vocabulary)
+const languages = Object.entries(vocabulary);
 const tables = languages.map(([code, words]) => {
-  const rows = []
-  const add = (symbol, phrases) => rows.push(...phrases.map((phrase) => line(symbol, phrase)))
-  for (const [symbol, keys] of Object.entries(SYMBOLS)) add(symbol, keys.flatMap((key) => words[key]))
-  for (const [symbol, phrases] of Object.entries(ENGLISH)) add(symbol, phrases)
-  const operations = ['sum', 'count', 'average', 'min', 'max', 'list'].flatMap((key) => words[key])
-  add('AGGREGATE_OF', product(words.isThe, operations, words.ofEach))
-  add('EXPECTS', [...words.expects, ...product(words.expects, [...words.answers, ...words.changes])])
-  return `static const Phrase PHRASES_${code}[] = {\n${[...new Set(rows)].join('\n')}\n    {0, NULL},\n};\n`
-})
+  const rows = [];
+  const add = (symbol, phrases) => rows.push(...phrases.map((phrase) => line(symbol, phrase)));
+  for (const [symbol, keys] of Object.entries(SYMBOLS))
+    add(
+      symbol,
+      keys.flatMap((key) => words[key]),
+    );
+  for (const [symbol, phrases] of Object.entries(ENGLISH)) add(symbol, phrases);
+  const operations = ['sum', 'count', 'average', 'min', 'max', 'list'].flatMap((key) => words[key]);
+  add('AGGREGATE_OF', product(words.isThe, operations, words.ofEach));
+  add('EXPECTS', [...words.expects, ...product(words.expects, [...words.answers, ...words.changes])]);
+  return `static const Phrase PHRASES_${code}[] = {\n${[...new Set(rows)].join('\n')}\n    {0, NULL},\n};\n`;
+});
 
-fs.writeFileSync(new URL('src/vocabulary.h', root), `// Generated from vocabulary.json by scripts/vocabulary.mjs. Do not edit.
+fs.writeFileSync(
+  path.join(root, 'src/vocabulary.h'),
+  `// Generated from vocabulary.json by scripts/vocabulary.js. Do not edit.
 
 enum Language { ${languages.map(([code]) => `LANGUAGE_${code}`).join(', ')}, LANGUAGE_COUNT };
 
@@ -94,4 +102,5 @@ ${languages.map(([code]) => `    PHRASES_${code},`).join('\n')}
 static const char *const OPENERS[LANGUAGE_COUNT] = {
 ${languages.map(([, words]) => `    ${JSON.stringify(words.opener[0])},`).join('\n')}
 };
-`)
+`,
+);

@@ -1,4 +1,4 @@
-// Generated from vocabulary.json by scripts/vocabulary.mjs. Do not edit.
+// Generated from vocabulary.json by scripts/vocabulary.js. Do not edit.
 
 enum Language { LANGUAGE_en, LANGUAGE_nl, LANGUAGE_pt, LANGUAGE_es, LANGUAGE_fr, LANGUAGE_it, LANGUAGE_de, LANGUAGE_sv, LANGUAGE_da, LANGUAGE_pl, LANGUAGE_COUNT };
 

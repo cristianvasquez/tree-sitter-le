@@ -16,7 +16,7 @@ If `tree-sitter` is not on `PATH`, give its path: `make test TS=<path>`.
 | `grammar.js` | The grammar |
 | `src/scanner.c` | Keywords of the declared language, numbers, full stops, indentation, fixed words of the templates |
 | `vocabulary.json` | The keywords of each language |
-| `src/vocabulary.h` | Generated from `vocabulary.json` by `scripts/vocabulary.mjs` |
+| `src/vocabulary.h` | Generated from `vocabulary.json` by `scripts/vocabulary.js` |
 | `queries/highlights.scm` | The highlight query |
 | `palettes.json` | The colors of the roles of the highlight query |
 | `test/` | Corpus and highlight tests |

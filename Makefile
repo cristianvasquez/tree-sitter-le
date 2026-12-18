@@ -3,7 +3,7 @@ TS ?= tree-sitter
 .PHONY: generate test build
 
 generate:
-	node scripts/vocabulary.mjs
+	node scripts/vocabulary.js
 	$(TS) generate
 
 test:
